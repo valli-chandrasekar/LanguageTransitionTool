@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Language Transition Tool</title>
+    <!-- Modern Premium Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <!-- Custom Scripts -->
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+    <!-- Background glow elements for futuristic aesthetic -->
+    <div class="glow-bg">
+        <div class="glow-sphere glow-1"></div>
+        <div class="glow-sphere glow-2"></div>
+    </div>
+
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m5 8 6 6 6-6"/>
+                        <path d="m4 14 6-6 8 8"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Transition AI</h1>
+                    <p class="subtitle">CodeAlpha AI Language Translation Suite</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Error Alert Banner -->
+        {% if error %}
+            <div class="error-banner">
+                <div class="error-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" x2="12" y1="8" y2="12"/>
+                        <line x1="12" x2="12.01" y1="16" y2="16"/>
+                    </svg>
+                </div>
+                <span class="error-message">{{ error }}</span>
+            </div>
+        {% endif %}
+
+        <form method="POST" class="translator-form" id="translatorForm">
+            <!-- Language Selection Bar -->
+            <div class="language-bar">
+                <div class="select-wrapper">
+                    <span class="select-label">From</span>
+                    <select name="source" id="sourceLang">
+                        <option value="en" {% if request.form.get('source') == 'en' %}selected{% endif %}>English</option>
+                        <option value="ta" {% if request.form.get('source') == 'ta' %}selected{% endif %}>Tamil</option>
+                        <option value="hi" {% if request.form.get('source') == 'hi' %}selected{% endif %}>Hindi</option>
+                        <option value="fr" {% if request.form.get('source') == 'fr' %}selected{% endif %}>French</option>
+                        <option value="de" {% if request.form.get('source') == 'de' %}selected{% endif %}>German</option>
+                    </select>
+                </div>
+
+                <button type="button" class="swap-btn" id="swapLanguagesBtn" title="Swap Languages">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m7 16-4-4 4-4"/>
+                        <path d="M3 12h18"/>
+                        <path d="m17 8 4 4-4 4"/>
+                    </svg>
+                </button>
+
+                <div class="select-wrapper">
+                    <span class="select-label">To</span>
+                    <select name="target" id="targetLang">
+                        <option value="ta" {% if request.form.get('target') == 'ta' %}selected{% endif %}>Tamil</option>
+                        <option value="en" {% if request.form.get('target') == 'en' %}selected{% endif %}>English</option>
+                        <option value="hi" {% if request.form.get('target') == 'hi' %}selected{% endif %}>Hindi</option>
+                        <option value="fr" {% if request.form.get('target') == 'fr' %}selected{% endif %}>French</option>
+                        <option value="de" {% if request.form.get('target') == 'de' %}selected{% endif %}>German</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Translation Workspace -->
+            <div class="workspace">
+                <!-- Input Card -->
+                <div class="work-card source-card">
+                    <div class="card-header">
+                        <span class="card-title">Source Text</span>
+                        <div class="card-header-actions">
+                            <button type="button" class="action-icon-btn" id="speakSourceBtn" title="Listen to source text" {% if not input_text %}style="display: none;"{% endif %}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                                </svg>
+                            </button>
+                            <button type="button" class="clear-btn" id="clearInputBtn" title="Clear text" {% if not input_text %}style="display: none;"{% endif %}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 6 6 18"/>
+                                    <path d="m6 6 12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="textarea-container">
+                        <textarea
+                            name="text"
+                            id="sourceText"
+                            placeholder="Type or paste your text here..."
+                            required>{{ input_text }}</textarea>
+                    </div>
+                    <div class="card-footer">
+                        <span class="char-counter" id="charCounter">0 / 5000</span>
+                    </div>
+                </div>
+
+                <!-- Output Card -->
+                <div class="work-card target-card">
+                    <div class="card-header">
+                        <span class="card-title">Translation</span>
+                        <div class="card-header-actions">
+                            <button type="button" class="action-icon-btn" id="speakTargetBtn" title="Listen to translation" {% if not translated_text %}style="display: none;"{% endif %}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                                </svg>
+                            </button>
+                            <button type="button" class="action-icon-btn" id="downloadTextBtn" title="Download translation as file" {% if not translated_text %}style="display: none;"{% endif %}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                                </svg>
+                            </button>
+                            <button type="button" class="copy-btn" id="copyTextBtn" title="Copy translation" {% if not translated_text %}style="display: none;"{% endif %}>
+                                <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                                </svg>
+                                <span>Copy</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="translation-output-container">
+                        {% if translated_text %}
+                            <p id="translatedText" class="translated-text-content">{{ translated_text }}</p>
+                        {% else %}
+                            <p id="translatedText" class="translated-text-placeholder">Translation will appear here...</p>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer">
+                        <span class="status-indicator">{% if translated_text %}Translated{% else %}Ready{% endif %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Area -->
+            <div class="action-area">
+                <button type="submit" class="translate-submit-btn" id="translateBtn">
+                    <span>Translate</span>
+                    <svg class="btn-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/>
+                        <path d="m12 5 7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+        </form>
+
+        <!-- Translation History Panel -->
+        <div class="history-section" id="historySection">
+            <div class="history-header">
+                <h2>Recent Translations</h2>
+                <button type="button" class="clear-history-btn" id="clearHistoryBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                    </svg>
+                    <span>Clear All</span>
+                </button>
+            </div>
+            <div class="history-list" id="historyList">
+                <p class="no-history-text" id="noHistoryText">No translation history found.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Premium Toast Notification -->
+    <div class="toast-notification" id="toastNotification">
+        <div class="toast-content">
+            <svg class="toast-success-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5"/>
+            </svg>
+            <span class="toast-message" id="toastMessage">Translation copied to clipboard!</span>
+        </div>
+    </div>
+</body>
+</html>
